@@ -331,6 +331,10 @@
           "ctrlEnter": "Ctrl+Enter"
         }
       },
+      "romanizeOutput": {
+        "label": "Romanizar la salida",
+        "description": "Muestra el habla en alfabetos no latinos (como hindi o ruso) con letras latinas, como se escribiría en el móvil."
+      },
       "translateToEnglish": {
         "label": "Traducir al Inglés",
         "description": "Traducir automáticamente el habla de otros idiomas al inglés durante la transcripción.",

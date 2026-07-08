@@ -331,6 +331,10 @@
           "ctrlEnter": "Ctrl+Enter"
         }
       },
+      "romanizeOutput": {
+        "label": "Romanisera utdata",
+        "description": "Visar tal i icke-latinska skriftsystem (som hindi eller ryska) med latinska bokstäver, som man skriver på mobilen."
+      },
       "translateToEnglish": {
         "label": "Översätt till engelska",
         "description": "Översätt automatiskt tal från andra språk till engelska under transkription.",

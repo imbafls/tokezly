@@ -331,6 +331,10 @@
           "ctrlEnter": "Ctrl+Enter"
         }
       },
+      "romanizeOutput": {
+        "label": "Çıktıyı Latin harflerine çevir",
+        "description": "Konuşmayı Latin dışı alfabelerde (Hintçe veya Rusça gibi) Latin harfleriyle gösterir, telefonda yazdığınız gibi."
+      },
       "translateToEnglish": {
         "label": "İngilizceye Çevir",
         "description": "Transkripsiyon sırasında diğer dillerden İngilizceye otomatik olarak çevirir.",

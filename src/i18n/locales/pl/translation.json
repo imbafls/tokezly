@@ -331,6 +331,10 @@
           "ctrlEnter": "Ctrl+Enter"
         }
       },
+      "romanizeOutput": {
+        "label": "Zapis łacinką",
+        "description": "Pokazuje mowę w pismach niełacińskich (np. hindi lub rosyjski) literami łacińskimi, tak jak pisze się na telefonie."
+      },
       "translateToEnglish": {
         "label": "Tłumacz na angielski",
         "description": "Automatycznie tłumacz mowę z innych języków na angielski podczas transkrypcji.",

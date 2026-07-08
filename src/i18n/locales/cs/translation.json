@@ -331,6 +331,10 @@
           "ctrlEnter": "Ctrl+Enter"
         }
       },
+      "romanizeOutput": {
+        "label": "Přepis do latinky",
+        "description": "Zobrazí řeč v nelatinských písmech (např. hindština nebo ruština) latinkou, jak byste ji napsali na telefonu."
+      },
       "translateToEnglish": {
         "label": "Překládat do angličtiny",
         "description": "Během přepisu automaticky překládat řeč z jiných jazyků do angličtiny.",

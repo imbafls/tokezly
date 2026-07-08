@@ -331,6 +331,10 @@
           "ctrlEnter": "Ctrl+Enter"
         }
       },
+      "romanizeOutput": {
+        "label": "输出转为罗马字",
+        "description": "将非拉丁文字（如印地语或俄语）的语音以拉丁字母显示，就像在手机上输入的那样。"
+      },
       "translateToEnglish": {
         "label": "翻译为英语",
         "description": "在转录过程中自动将其他语言的语音翻译为英语。",

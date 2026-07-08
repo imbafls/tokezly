@@ -331,6 +331,10 @@
           "ctrlEnter": "Ctrl+Enter"
         }
       },
+      "romanizeOutput": {
+        "label": "Ausgabe romanisieren",
+        "description": "Zeigt Sprache in nicht-lateinischen Schriften (z. B. Hindi oder Russisch) in lateinischen Buchstaben, so wie man sie am Handy tippt."
+      },
       "translateToEnglish": {
         "label": "Ins Englische übersetzen",
         "description": "Sprache aus anderen Sprachen automatisch während der Transkription ins Englische übersetzen.",

@@ -331,6 +331,10 @@
           "ctrlEnter": "Ctrl+Enter"
         }
       },
+      "romanizeOutput": {
+        "label": "Romaniser la sortie",
+        "description": "Affiche la parole dans des écritures non latines (comme l'hindi ou le russe) en lettres latines, comme au clavier du téléphone."
+      },
       "translateToEnglish": {
         "label": "Traduire en anglais",
         "description": "Traduire automatiquement la parole d'autres langues vers l'anglais pendant la transcription.",

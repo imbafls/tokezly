@@ -331,6 +331,10 @@
           "ctrlEnter": "Ctrl+Enter"
         }
       },
+      "romanizeOutput": {
+        "label": "출력을 로마자로 표기",
+        "description": "비라틴 문자(힌디어, 러시아어 등)의 음성을 휴대폰에서 입력하듯 로마자로 표시합니다."
+      },
       "translateToEnglish": {
         "label": "영어로 번역",
         "description": "텍스트로 변환시 다른 언어의 음성을 자동으로 영어로 번역합니다.",

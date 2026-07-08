@@ -562,6 +562,8 @@ pub struct AppSettings {
     pub selected_output_device: Option<String>,
     #[serde(default = "default_translate_to_english")]
     pub translate_to_english: bool,
+    #[serde(default = "default_romanize_output")]
+    pub romanize_output: bool,
     #[serde(default = "default_selected_language")]
     pub selected_language: String,
     #[serde(default = "default_overlay_position")]
@@ -649,6 +651,10 @@ fn default_always_on_microphone() -> bool {
 }
 
 fn default_translate_to_english() -> bool {
+    false
+}
+
+fn default_romanize_output() -> bool {
     false
 }
 
@@ -1206,6 +1212,7 @@ pub fn get_default_settings() -> AppSettings {
         clamshell_microphone: None,
         selected_output_device: None,
         translate_to_english: false,
+        romanize_output: false,
         selected_language: "auto".to_string(),
         overlay_position: default_overlay_position(),
         debug_mode: false,
