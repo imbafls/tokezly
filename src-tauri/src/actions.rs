@@ -960,8 +960,14 @@ pub(crate) async fn process_transcription_output(
         }
         // On any LLM error post_process_transcription returns None and we keep
         // the verbatim text — graceful fallback to verbatim is preserved.
-    } else if final_text != transcription {
-        // Verbatim path still records non-LLM transforms (e.g. Chinese variant).
+    }
+
+    // Record a non-LLM transform (Chinese variant / romanize) whenever it changed
+    // the text but no rewrite was captured — either the mode is verbatim, or an
+    // AI mode was active but the LLM no-op'd (e.g. model not downloaded). Without
+    // this the history entry would keep the raw transcript while the transformed
+    // text is what actually got pasted.
+    if post_processed_text.is_none() && final_text != transcription {
         post_processed_text = Some(final_text.clone());
     }
 

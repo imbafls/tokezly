@@ -333,7 +333,7 @@
       },
       "romanizeOutput": {
         "label": "Çıktıyı Latin harflerine çevir",
-        "description": "Konuşmayı Latin dışı alfabelerde (Hintçe veya Rusça gibi) Latin harfleriyle gösterir, telefonda yazdığınız gibi."
+        "description": "Latin dışı alfabelerdeki (Hintçe veya Rusça gibi) konuşmayı, telefonda yazdığınız gibi Latin harfleriyle gösterir."
       },
       "translateToEnglish": {
         "label": "İngilizceye Çevir",

@@ -332,7 +332,7 @@
         }
       },
       "romanizeOutput": {
-        "label": "輸出轉為羅馬字",
+        "label": "輸出轉為拉丁字母",
         "description": "將非拉丁文字（如印地語或俄語）的語音以拉丁字母顯示，就像在手機上輸入的那樣。"
       },
       "translateToEnglish": {
