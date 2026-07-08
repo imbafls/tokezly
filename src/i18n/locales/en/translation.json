@@ -331,6 +331,10 @@
           "ctrlEnter": "Ctrl+Enter"
         }
       },
+      "romanizeOutput": {
+        "label": "Romanize output",
+        "description": "Show speech in non-Latin scripts (like Hindi or Russian) in Roman letters, the way you'd type it on a phone."
+      },
       "translateToEnglish": {
         "label": "Translate to English",
         "description": "Automatically translate speech from other languages to English during transcription.",

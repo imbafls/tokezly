@@ -331,6 +331,10 @@
           "ctrlEnter": "Ctrl+Enter"
         }
       },
+      "romanizeOutput": {
+        "label": "出力をローマ字化",
+        "description": "非ラテン文字（ヒンディー語やロシア語など）の音声を、スマホで打つようにローマ字で表示します。"
+      },
       "translateToEnglish": {
         "label": "英語に翻訳",
         "description": "文字起こし中に他の言語から英語に自動的に翻訳。",

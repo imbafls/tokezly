@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { SettingsGroup } from "../../ui/SettingsGroup";
 import { LanguageSelector } from "../LanguageSelector";
 import { TranslateToEnglish } from "../TranslateToEnglish";
+import { RomanizeOutput } from "../RomanizeOutput";
 import { useModelStore } from "../../../stores/modelStore";
 import type { ModelInfo } from "@/bindings";
 
@@ -37,6 +38,9 @@ export const ModelSettingsCard: React.FC = () => {
       )}
       {supportsTranslation && (
         <TranslateToEnglish descriptionMode="tooltip" grouped={true} />
+      )}
+      {supportsLanguageSelection && (
+        <RomanizeOutput descriptionMode="tooltip" grouped={true} />
       )}
     </SettingsGroup>
   );

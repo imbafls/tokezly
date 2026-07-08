@@ -801,6 +801,22 @@ async fn maybe_convert_chinese_variant(
     }
 }
 
+/// Opt-in, deterministic romanization of non-Latin transcripts (Devanagari,
+/// Cyrillic) into texting-style Roman Latin. Off by default and a no-op on
+/// Latin text, so English dictation is byte-identical. Runs as a non-LLM
+/// post-ASR transform, mirroring `maybe_convert_chinese_variant`.
+fn maybe_romanize(settings: &AppSettings, transcription: &str) -> Option<String> {
+    if !settings.romanize_output {
+        return None;
+    }
+    let romanized = crate::transliteration::romanize(transcription);
+    if romanized != transcription {
+        Some(romanized)
+    } else {
+        None
+    }
+}
+
 pub(crate) struct ProcessedTranscription {
     pub final_text: String,
     pub post_processed_text: Option<String>,
@@ -922,6 +938,13 @@ pub(crate) async fn process_transcription_output(
 
     if let Some(converted_text) = maybe_convert_chinese_variant(&settings, transcription).await {
         final_text = converted_text;
+    }
+
+    // Romanize non-Latin scripts (opt-in). Applied after the Chinese variant
+    // transform and before any LLM rewrite, so Clean/Prompt operate on Roman
+    // text. No-op when the toggle is off or the text is already Latin.
+    if let Some(romanized) = maybe_romanize(&settings, &final_text) {
+        final_text = romanized;
     }
 
     if mode.rewrites() {
