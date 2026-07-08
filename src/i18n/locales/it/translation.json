@@ -333,7 +333,7 @@
       },
       "romanizeOutput": {
         "label": "Romanizza l'output",
-        "description": "Mostra il parlato in alfabeti non latini (come hindi o russo) con lettere latine, come lo scriveresti al telefono."
+        "description": "Mostra il parlato in alfabeti non latini (come hindi o russo) con lettere latine, come lo scriveresti sul telefono."
       },
       "translateToEnglish": {
         "label": "Traduci in inglese",

@@ -356,18 +356,28 @@ pub fn cyrillic_to_roman(text: &str) -> String {
     if !has_cyrillic(text) {
         return text.to_string();
     }
+    let chars: Vec<char> = text.chars().collect();
     let mut out = String::with_capacity(text.len());
-    for c in text.chars() {
+    for (i, &c) in chars.iter().enumerate() {
         if let Some(r) = cyrillic_lower(c) {
             out.push_str(r);
         } else if c.is_uppercase() {
             match c.to_lowercase().next().and_then(cyrillic_lower) {
                 Some(r) => {
-                    // Capitalize the first Latin letter of the mapping ("Ж" → "Zh").
-                    let mut it = r.chars();
-                    if let Some(f) = it.next() {
-                        out.extend(f.to_uppercase());
-                        out.push_str(it.as_str());
+                    // A capital in an all-caps run (a neighbor is also uppercase)
+                    // uppercases its whole mapping ("ЖКХ" → "ZHKKH"); a capital
+                    // starting a normal word only title-cases it ("Ж" → "Zh",
+                    // "Москва" → "Moskva").
+                    let prev_upper = i > 0 && chars[i - 1].is_uppercase();
+                    let next_upper = chars.get(i + 1).is_some_and(|n| n.is_uppercase());
+                    if prev_upper || next_upper {
+                        out.extend(r.chars().flat_map(char::to_uppercase));
+                    } else {
+                        let mut it = r.chars();
+                        if let Some(f) = it.next() {
+                            out.extend(f.to_uppercase());
+                            out.push_str(it.as_str());
+                        }
                     }
                 }
                 None => out.push(c),
@@ -505,6 +515,16 @@ mod tests {
         assert_eq!(cyrillic_to_roman("Москва"), "Moskva");
         assert_eq!(cyrillic_to_roman("Россия"), "Rossiya");
         assert_eq!(cyrillic_to_roman("Привет, мир"), "Privet, mir");
+    }
+
+    #[test]
+    fn cyrillic_all_caps_uppercases_whole_mapping() {
+        // Multi-char letters (ж→zh, х→kh) in an all-caps run must upper-case the
+        // whole expansion, not just the first letter.
+        assert_eq!(cyrillic_to_roman("ЖКХ"), "ZHKKH");
+        assert_eq!(cyrillic_to_roman("ХОРОШО"), "KHOROSHO");
+        // A lone capital still title-cases.
+        assert_eq!(cyrillic_to_roman("Ж"), "Zh");
     }
 
     #[test]

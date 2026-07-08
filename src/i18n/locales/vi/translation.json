@@ -333,7 +333,7 @@
       },
       "romanizeOutput": {
         "label": "La-tinh hóa đầu ra",
-        "description": "Hiển thị lời nói bằng chữ viết không phải La-tinh (như tiếng Hindi hoặc tiếng Nga) bằng chữ La-tinh, như cách bạn gõ trên điện thoại."
+        "description": "Hiển thị lời nói thuộc các hệ chữ không phải La-tinh (như tiếng Hindi hoặc tiếng Nga) bằng chữ La-tinh, giống như cách bạn gõ trên điện thoại."
       },
       "translateToEnglish": {
         "label": "Dịch sang tiếng Anh",
