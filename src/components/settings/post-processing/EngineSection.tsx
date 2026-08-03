@@ -18,7 +18,7 @@ export const EngineSection: React.FC = () => {
   const { t } = useTranslation();
   const state = usePostProcessProviderState();
   const [advancedOpen, setAdvancedOpen] = useState(false);
-  const showNeedsKey = state.isCloudProvider && state.apiKey.trim() === "";
+  const showNeedsKey = state.isCloudProvider && !state.apiKeyConfigured;
 
   return (
     <div className="space-y-3">
@@ -81,9 +81,12 @@ export const EngineSection: React.FC = () => {
           >
             <div className="flex items-center gap-2">
               <ApiKeyField
-                value={state.apiKey}
+                key={state.selectedProviderId}
+                value={""}
                 onBlur={state.handleApiKeyChange}
                 placeholder={t("settings.postProcessing.api.apiKey.placeholder")}
+                hasExistingValue={state.apiKeyConfigured}
+                clearLabel={t("common.remove")}
                 disabled={state.isApiKeyUpdating}
                 className="min-w-[320px]"
               />

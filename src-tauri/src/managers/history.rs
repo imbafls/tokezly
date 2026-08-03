@@ -581,8 +581,23 @@ impl HistoryManager {
         Ok(())
     }
 
+    /// Resolve a recording file by name inside the recordings dir.
+    ///
+    /// `file_name` must be a plain file name (no path components). Anything
+    /// with a separator, parent-reference, or root is rejected by falling back
+    /// to a guaranteed-nonexistent path, so a crafted name can't traverse out
+    /// of the recordings dir (the recordings the app writes are always plain
+    /// `tokezly-<ts>.wav` names).
     pub fn get_audio_file_path(&self, file_name: &str) -> PathBuf {
-        self.recordings_dir.join(file_name)
+        let is_plain_name = !file_name.is_empty()
+            && file_name
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'));
+        if is_plain_name {
+            self.recordings_dir.join(file_name)
+        } else {
+            self.recordings_dir.join("__invalid__")
+        }
     }
 
     pub async fn get_entry_by_id(&self, id: i64) -> Result<Option<HistoryEntry>> {

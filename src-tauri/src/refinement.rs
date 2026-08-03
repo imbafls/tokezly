@@ -55,11 +55,17 @@ pub struct OnDeviceModelInfo {
     pub tier: String,
     pub url: String,
     pub approx_size_mb: u32,
+    /// Expected SHA-256 of the downloaded GGUF (hex). Used to verify the
+    /// download before it is loaded — a corrupt or tampered model is rejected.
+    #[serde(skip_serializing)]
+    pub sha256: Option<String>,
 }
 
 /// Code-authoritative catalog of curated small on-device rewrite LLMs. All load
 /// on the vendored llama.cpp (gemma2 / gemma3 / phi3 archs). The Gemma 2 2B
-/// entry is the default and reuses the existing constants.
+/// entry is the default and reuses the existing constants. `sha256` values are
+/// the upstream HuggingFace LFS object hashes (the `X-Linked-ETag` of each
+/// `resolve/main` URL).
 pub fn on_device_model_catalog() -> Vec<OnDeviceModelInfo> {
     vec![
         OnDeviceModelInfo {
@@ -68,6 +74,7 @@ pub fn on_device_model_catalog() -> Vec<OnDeviceModelInfo> {
             tier: "tiny".to_string(),
             url: "https://huggingface.co/bartowski/google_gemma-3-1b-it-GGUF/resolve/main/google_gemma-3-1b-it-Q4_K_M.gguf".to_string(),
             approx_size_mb: 769,
+            sha256: Some("12bf0fff8815d5f73a3c9b586bd8fee8e7b248c935de70dec367679873d0f29d".to_string()),
         },
         OnDeviceModelInfo {
             filename: DEFAULT_MODEL_FILENAME.to_string(),
@@ -75,6 +82,7 @@ pub fn on_device_model_catalog() -> Vec<OnDeviceModelInfo> {
             tier: "balanced".to_string(),
             url: DEFAULT_MODEL_URL.to_string(),
             approx_size_mb: 1630,
+            sha256: Some("e0aee85060f168f0f2d8473d7ea41ce2f3230c1bc1374847505ea599288a7787".to_string()),
         },
         OnDeviceModelInfo {
             filename: "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf".to_string(),
@@ -82,6 +90,7 @@ pub fn on_device_model_catalog() -> Vec<OnDeviceModelInfo> {
             tier: "quality".to_string(),
             url: "https://huggingface.co/bartowski/microsoft_Phi-4-mini-instruct-GGUF/resolve/main/microsoft_Phi-4-mini-instruct-Q4_K_M.gguf".to_string(),
             approx_size_mb: 2376,
+            sha256: Some("01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2".to_string()),
         },
     ]
 }
@@ -92,6 +101,14 @@ pub fn catalog_url_for(filename: &str) -> Option<String> {
         .into_iter()
         .find(|m| m.filename == filename)
         .map(|m| m.url)
+}
+
+/// Look up the expected SHA-256 for a catalog filename.
+pub fn catalog_sha256_for(filename: &str) -> Option<String> {
+    on_device_model_catalog()
+        .into_iter()
+        .find(|m| m.filename == filename)
+        .and_then(|m| m.sha256)
 }
 
 /// Hard cap on generated tokens. Refinement is a bounded rewrite of a short
