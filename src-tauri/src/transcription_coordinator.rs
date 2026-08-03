@@ -46,11 +46,14 @@ impl TranscriptionCoordinator {
         let (tx, rx) = mpsc::channel();
 
         thread::spawn(move || {
-            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                let mut stage = Stage::Idle;
-                let mut last_press: Option<Instant> = None;
+            let mut stage = Stage::Idle;
+            let mut last_press: Option<Instant> = None;
 
-                while let Ok(cmd) = rx.recv() {
+            while let Ok(cmd) = rx.recv() {
+                // A panic in one command must not kill the long-lived
+                // coordinator. Catch per command so future hotkeys still work;
+                // the command's state is reset to Idle before the next one.
+                let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     match cmd {
                         Command::Input {
                             binding_id,
@@ -64,7 +67,7 @@ impl TranscriptionCoordinator {
                                 let now = Instant::now();
                                 if last_press.map_or(false, |t| now.duration_since(t) < DEBOUNCE) {
                                     debug!("Debounced press for '{binding_id}'");
-                                    continue;
+                                    return;
                                 }
                                 last_press = Some(now);
                             }
@@ -105,12 +108,14 @@ impl TranscriptionCoordinator {
                             stage = Stage::Idle;
                         }
                     }
+                }));
+                if let Err(e) = result {
+                    error!("Transcription coordinator command panicked: {e:?}");
+                    stage = Stage::Idle;
+                    last_press = None;
                 }
-                debug!("Transcription coordinator exited");
-            }));
-            if let Err(e) = result {
-                error!("Transcription coordinator panicked: {e:?}");
             }
+            debug!("Transcription coordinator exited");
         });
 
         Self { tx }

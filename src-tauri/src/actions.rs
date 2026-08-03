@@ -125,7 +125,10 @@ impl RewriteMode {
 /// explicit Prompt-mode binding fired, false means the plain binding. We
 /// re-resolve against the current master toggle so re-running a plain entry
 /// honors the always-on Clean default when AI is now enabled.
-pub(crate) fn rewrite_mode_for_history(app: &AppHandle, post_process_requested: bool) -> RewriteMode {
+pub(crate) fn rewrite_mode_for_history(
+    app: &AppHandle,
+    post_process_requested: bool,
+) -> RewriteMode {
     let post_process_enabled = get_settings(app).post_process_enabled;
     RewriteMode::resolve(post_process_requested, post_process_enabled)
 }
@@ -178,7 +181,10 @@ fn resolve_rewrite_prompt(settings: &AppSettings, mode: RewriteMode) -> Option<S
             None
         }
         None => {
-            debug!("Rewrite skipped because prompt '{}' was not found", prompt_id);
+            debug!(
+                "Rewrite skipped because prompt '{}' was not found",
+                prompt_id
+            );
             None
         }
     }
@@ -420,11 +426,7 @@ async fn post_process_transcription(
 /// model is not downloaded, the engine is unavailable, or inference fails.
 /// Inference is CPU-bound so it runs on a blocking thread, keeping the tokio
 /// runtime and the transcription pipeline responsive.
-async fn refine_on_device(
-    app: &AppHandle,
-    prompt: &str,
-    transcription: &str,
-) -> Option<String> {
+async fn refine_on_device(app: &AppHandle, prompt: &str, transcription: &str) -> Option<String> {
     let engine = match app.try_state::<Arc<OnDeviceEngine>>() {
         Some(engine) => engine.inner().clone(),
         None => {
@@ -449,9 +451,7 @@ async fn refine_on_device(
     };
 
     if !engine.is_model_available(&filename) {
-        debug!(
-            "On-device model not downloaded yet; falling back to verbatim transcript"
-        );
+        debug!("On-device model not downloaded yet; falling back to verbatim transcript");
         return None;
     }
 
@@ -487,7 +487,10 @@ async fn refine_on_device(
             None
         }
         Err(e) => {
-            error!("On-device refinement task panicked: {}. Falling back to verbatim.", e);
+            error!(
+                "On-device refinement task panicked: {}. Falling back to verbatim.",
+                e
+            );
             None
         }
     }
@@ -569,13 +572,11 @@ pub fn is_claude_code_available() -> bool {
 /// the prompt and the clean instruction as the system prompt; the JSON `result`
 /// is parsed out. Degrades to verbatim (`None`) on any failure: binary missing,
 /// not signed in, non-zero exit, an error result, or a parse error.
-async fn refine_via_claude_code(
-    prompt: &str,
-    transcription: &str,
-    model: &str,
-) -> Option<String> {
+async fn refine_via_claude_code(prompt: &str, transcription: &str, model: &str) -> Option<String> {
     let Some(binary) = find_claude_binary() else {
-        debug!("Claude Code provider selected but the `claude` binary was not found; keeping verbatim");
+        debug!(
+            "Claude Code provider selected but the `claude` binary was not found; keeping verbatim"
+        );
         return None;
     };
 
@@ -583,9 +584,10 @@ async fn refine_via_claude_code(
     let user_text = transcription.to_string();
     let model = model.trim().to_string();
 
-    let result =
-        tauri::async_runtime::spawn_blocking(move || run_claude_cli(&binary, &system_prompt, &user_text, &model))
-            .await;
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        run_claude_cli(&binary, &system_prompt, &user_text, &model)
+    })
+    .await;
 
     match result {
         Ok(Some(text)) => {
@@ -605,7 +607,10 @@ async fn refine_via_claude_code(
             None
         }
         Err(e) => {
-            error!("Claude Code refinement task panicked: {}. Falling back to verbatim.", e);
+            error!(
+                "Claude Code refinement task panicked: {}. Falling back to verbatim.",
+                e
+            );
             None
         }
     }
@@ -709,7 +714,10 @@ fn run_claude_cli(
                 if Instant::now() >= deadline {
                     let _ = child.kill();
                     let _ = child.wait();
-                    warn!("`claude` timed out after {:?}; falling back to verbatim", TIMEOUT);
+                    warn!(
+                        "`claude` timed out after {:?}; falling back to verbatim",
+                        TIMEOUT
+                    );
                     return None;
                 }
                 std::thread::sleep(Duration::from_millis(150));
@@ -909,16 +917,14 @@ pub async fn retry_last_dictation(app: AppHandle) -> Result<(), String> {
     let toast_tag = mode.toast_tag();
     let app_clone = app.clone();
     let text_for_card = final_text.clone();
-    app.run_on_main_thread(move || {
-        match utils::paste(final_text, app_clone.clone()) {
-            Ok(()) => {
-                change_tray_icon(&app_clone, TrayIconState::Idle);
-                utils::show_paste_card(&app_clone, toast_tag, &text_for_card, &engine);
-            }
-            Err(e) => {
-                error!("Retry paste failed: {}", e);
-                utils::hide_recording_overlay(&app_clone);
-            }
+    app.run_on_main_thread(move || match utils::paste(final_text, app_clone.clone()) {
+        Ok(()) => {
+            change_tray_icon(&app_clone, TrayIconState::Idle);
+            utils::show_paste_card(&app_clone, toast_tag, &text_for_card, &engine);
+        }
+        Err(e) => {
+            error!("Retry paste failed: {}", e);
+            utils::hide_recording_overlay(&app_clone);
         }
     })
     .map_err(|e| format!("Failed to run retry paste on main thread: {:?}", e))?;
@@ -1122,7 +1128,20 @@ impl ShortcutAction for TranscribeAction {
             );
 
             let stop_recording_time = Instant::now();
-            if let Some(samples) = rm.stop_recording(&binding_id) {
+            let samples = match tauri::async_runtime::spawn_blocking({
+                let rm = Arc::clone(&rm);
+                let binding_id = binding_id.clone();
+                move || rm.stop_recording(&binding_id)
+            })
+            .await
+            {
+                Ok(samples) => samples,
+                Err(e) => {
+                    error!("Recording stop task panicked: {}", e);
+                    None
+                }
+            };
+            if let Some(samples) = samples {
                 debug!(
                     "Recording stopped and samples retrieved in {:?}, sample count: {}",
                     stop_recording_time.elapsed(),
@@ -1146,7 +1165,11 @@ impl ShortcutAction for TranscribeAction {
 
                     // Transcribe concurrently with WAV save
                     let transcription_time = Instant::now();
-                    let transcription_result = tm.transcribe(samples);
+                    let transcription_result =
+                        tauri::async_runtime::spawn_blocking(move || tm.transcribe(samples))
+                            .await
+                            .map_err(|e| anyhow::anyhow!("Transcription task panicked: {}", e))
+                            .and_then(|result| result);
 
                     // Await WAV save and verify
                     let wav_saved = match wav_handle.await {

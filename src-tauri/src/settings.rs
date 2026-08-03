@@ -384,6 +384,12 @@ impl Default for OrtAcceleratorSetting {
 #[serde(transparent)]
 pub(crate) struct SecretMap(HashMap<String, String>);
 
+impl Default for SecretMap {
+    fn default() -> Self {
+        Self(HashMap::new())
+    }
+}
+
 impl fmt::Debug for SecretMap {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let redacted: HashMap<&String, &str> = self
@@ -405,6 +411,17 @@ impl std::ops::Deref for SecretMap {
 impl std::ops::DerefMut for SecretMap {
     fn deref_mut(&mut self) -> &mut Self::Target {
         &mut self.0
+    }
+}
+
+impl SecretMap {
+    /// Return only whether each provider has a configured key. The key
+    /// material never crosses the frontend IPC boundary.
+    pub(crate) fn configured_status(&self) -> HashMap<String, bool> {
+        self.0
+            .iter()
+            .map(|(provider, key)| (provider.clone(), !key.is_empty()))
+            .collect()
     }
 }
 
@@ -476,6 +493,7 @@ mod key_vault {
 fn without_api_keys(settings: &AppSettings) -> AppSettings {
     let mut copy = settings.clone();
     copy.post_process_api_keys = SecretMap(HashMap::new());
+    copy.post_process_api_key_status.clear();
     copy
 }
 
@@ -527,7 +545,9 @@ fn hydrate_api_keys(settings: &mut AppSettings) -> bool {
 // yet), so these are no-ops that preserve current behavior.
 #[cfg(not(windows))]
 fn settings_for_disk(settings: &AppSettings) -> AppSettings {
-    settings.clone()
+    let mut copy = settings.clone();
+    copy.post_process_api_key_status.clear();
+    copy
 }
 #[cfg(not(windows))]
 fn hydrate_api_keys(_settings: &mut AppSettings) -> bool {
@@ -597,7 +617,12 @@ pub struct AppSettings {
     #[serde(default = "default_post_process_providers")]
     pub post_process_providers: Vec<PostProcessProvider>,
     #[serde(default = "default_post_process_api_keys")]
+    #[specta(skip)]
     pub post_process_api_keys: SecretMap,
+    /// Per-provider key presence for the frontend. The key material itself is
+    /// hydrated only inside Rust and is never returned by `get_app_settings`.
+    #[serde(default)]
+    pub post_process_api_key_status: HashMap<String, bool>,
     #[serde(default = "default_post_process_models")]
     pub post_process_models: HashMap<String, String>,
     #[serde(default = "default_post_process_prompts")]
@@ -897,9 +922,9 @@ fn default_model_for_provider(provider_id: &str) -> String {
         "openai" => "gpt-4o-mini".to_string(), // verified available 2026-06
         "anthropic" => "claude-haiku-4-5".to_string(), // claude-3-5-haiku retired 2026-02; current Haiku
         "groq" => "llama-3.3-70b-versatile".to_string(), // VERIFY
-        "cerebras" => "llama-3.3-70b".to_string(),       // VERIFY
+        "cerebras" => "llama-3.3-70b".to_string(),     // VERIFY
         "openrouter" => "openai/gpt-4o-mini".to_string(), // verified available 2026-06
-        "zai" => "glm-4-flash".to_string(),               // VERIFY
+        "zai" => "glm-4-flash".to_string(),            // VERIFY
         // bedrock_mantle + custom stay empty.
         _ => String::new(),
     }
@@ -1230,6 +1255,7 @@ pub fn get_default_settings() -> AppSettings {
         post_process_provider_id: default_post_process_provider_id(),
         post_process_providers: default_post_process_providers(),
         post_process_api_keys: default_post_process_api_keys(),
+        post_process_api_key_status: HashMap::new(),
         post_process_models: default_post_process_models(),
         post_process_prompts: default_post_process_prompts(),
         post_process_selected_prompt_id: None,
@@ -1311,11 +1337,14 @@ pub fn load_or_create_app_settings(app: &AppHandle) -> AppSettings {
                 settings
             }
             Err(e) => {
-                warn!("Failed to parse settings: {}", e);
-                // Fall back to default settings if parsing fails
-                let default_settings = get_default_settings();
-                store.set("settings", serde_json::to_value(&default_settings).unwrap());
-                default_settings
+                warn!(
+                    "Failed to parse settings; keeping the existing file untouched: {}",
+                    e
+                );
+                // Do not overwrite a corrupt or newer-version settings file.
+                // Returning defaults for this process is safer than silently
+                // destroying the user's bindings, prompts, and provider data.
+                get_default_settings()
             }
         }
     } else {
@@ -1344,11 +1373,16 @@ pub fn get_settings(app: &AppHandle) -> AppSettings {
         .expect("Failed to initialize store");
 
     let mut settings = if let Some(settings_value) = store.get("settings") {
-        serde_json::from_value::<AppSettings>(settings_value).unwrap_or_else(|_| {
-            let default_settings = get_default_settings();
-            store.set("settings", serde_json::to_value(&default_settings).unwrap());
-            default_settings
-        })
+        match serde_json::from_value::<AppSettings>(settings_value) {
+            Ok(settings) => settings,
+            Err(e) => {
+                warn!(
+                    "Failed to parse settings; keeping the existing file untouched: {}",
+                    e
+                );
+                get_default_settings()
+            }
+        }
     } else {
         let default_settings = get_default_settings();
         store.set("settings", serde_json::to_value(&default_settings).unwrap());
@@ -1653,7 +1687,8 @@ mod tests {
         // delete the credential — not leave it for hydrate to resurrect.
         let mut s = get_default_settings();
         s.post_process_api_keys = SecretMap(HashMap::new());
-        s.post_process_api_keys.insert(provider.into(), String::new());
+        s.post_process_api_keys
+            .insert(provider.into(), String::new());
         let _ = settings_for_disk(&s);
         assert_eq!(key_vault::get(provider), None, "cleared key must be gone");
         assert!(keyring::Entry::new(key_vault::SERVICE, provider)
@@ -1673,7 +1708,10 @@ mod tests {
             .insert("groq".to_string(), String::new());
         ensure_post_process_defaults(&mut settings);
         assert_eq!(
-            settings.post_process_models.get("openai").map(String::as_str),
+            settings
+                .post_process_models
+                .get("openai")
+                .map(String::as_str),
             Some("gpt-4o")
         );
         assert_eq!(

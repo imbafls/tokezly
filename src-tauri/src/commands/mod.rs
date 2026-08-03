@@ -33,7 +33,10 @@ pub fn get_app_dir_path(app: AppHandle) -> Result<String, String> {
 #[tauri::command]
 #[specta::specta]
 pub fn get_app_settings(app: AppHandle) -> Result<AppSettings, String> {
-    Ok(get_settings(&app))
+    let mut settings = get_settings(&app);
+    settings.post_process_api_key_status = settings.post_process_api_keys.configured_status();
+    settings.post_process_api_keys = crate::settings::SecretMap::default();
+    Ok(settings)
 }
 
 #[tauri::command]
