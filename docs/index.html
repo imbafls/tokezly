@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tokezly Documentation</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b0e12; --panel:#121821; --line:#263342; --text:#ecf3f8; --muted:#a8b6c3; --accent:#5ee0b5; --link:#79bfff; }
+    * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 Inter,ui-sans-serif,system-ui,sans-serif; }
+    main { width:min(1040px,calc(100% - 40px)); margin:0 auto; padding:56px 0 80px; } h1,h2 { line-height:1.15; } h1 { font-size:clamp(2rem,5vw,3.5rem); margin:0 0 12px; } h2 { margin-top:42px; } p,li { color:var(--muted); } .eyebrow { color:var(--accent); font:700 12px/1.2 ui-monospace,monospace; letter-spacing:.12em; text-transform:uppercase; } .lead { font-size:1.15rem; max-width:760px; } .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-top:22px; } a.card { display:block; padding:22px; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--text); text-decoration:none; } a.card:hover { border-color:var(--accent); transform:translateY(-2px); transition:.16s ease; } a { color:var(--link); } .card strong { display:block; font-size:1.1rem; margin-bottom:8px; } .card span { color:var(--muted); } code { color:#bce9ff; } .note { margin-top:28px; padding:18px 20px; border-left:3px solid var(--accent); background:#10231f; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">Tokezly / engineering and product documentation</div>
+    <h1>Documentation is part of the feature.</h1>
+    <p class="lead">This is the durable product, engineering, operations, and production documentation for Tokezly. It is published from the repository’s <code>docs/</code> directory through GitHub Pages, and every meaningful implementation change updates its owner document in the same change set.</p>
+
+    <section>
+      <h2>Start here</h2>
+      <div class="grid">
+        <a class="card" href="documentation-agent.html"><strong>Documentation Agent</strong><span>Required workflow for documenting implementation, security, operations, and release changes.</span></a>
+        <a class="card" href="architecture/current-system.html"><strong>Current System</strong><span>Ground-truth map of desktop, Android, website, local data flow, and existing security boundaries.</span></a>
+        <a class="card" href="architecture/managed-platform.html"><strong>Managed Platform Target</strong><span>Production architecture for organizations, users, devices, policies, releases, audit logs, and the admin dashboard.</span></a>
+        <a class="card" href="releasing.html"><strong>Release Operations</strong><span>Desktop artifact, updater, workflow, verification, and rollback procedure.</span></a>
+      </div>
+    </section>
+
+    <section>
+      <h2>Working documentation</h2>
+      <div class="grid">
+        <a class="card" href="features/index.html"><strong>Features</strong><span>One HTML document per meaningful feature or cross-cutting behavior change.</span></a>
+        <a class="card" href="templates/feature.html"><strong>Feature Template</strong><span>Required design, security, compatibility, rollback, and verification sections.</span></a>
+        <a class="card" href="operations/index.html"><strong>Operations</strong><span>Deployment, support, migrations, incident response, backups, and recovery runbooks.</span></a>
+        <a class="card" href="security/index.html"><strong>Security &amp; Privacy</strong><span>Threat models, privacy boundaries, security reviews, and residual-risk records.</span></a>
+      </div>
+    </section>
+
+    <div class="note">Run <code>bun run check:docs</code> to validate the documentation structure and <code>bun run check:docs-change</code> to ensure implementation changes include documentation. These checks complement, not replace, real review of factual accuracy.</div>
+  </main>
+</body>
+</html>

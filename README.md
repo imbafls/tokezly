@@ -14,23 +14,19 @@ popup as text streams, a paste toast, then gone. The only full window is Setting
 
 Website: [tokezly.com](https://tokezly.com).
 
+Engineering and product documentation is published at [imbafls.github.io/tokezly](https://imbafls.github.io/tokezly/) and lives in [`docs/`](docs/index.html) in this repository. Every feature and behavior change must update the relevant documentation in the same change.
+
 ## Download
 
 Prebuilt installers are published on the
 [GitHub Releases page](https://github.com/imbafls/tokezly/releases).
 
-**Platform support:** Tokezly is built and tested for **Windows x64**, shipped as an NSIS `.exe`
-installer and a WiX `.msi`. macOS and Linux targets exist in the build configuration but are
-**experimental** — they are not currently shipped as prebuilt binaries. To run on those platforms,
-[build from source](#build-from-source).
+**Platform support:** Tokezly currently ships prebuilt **Windows x64** NSIS `.exe` and WiX `.msi`
+installers plus a Linux x64 `.deb` package. macOS is not currently included in the release workflow;
+[build from source](#build-from-source) for unsupported targets.
 
-**The installers are unsigned** (there is no code-signing certificate), so the OS will warn the
-first time you run them:
-
-- **Windows:** SmartScreen may show a "Windows protected your PC" dialog. Click **More info**, then
-  **Run anyway**.
-- **macOS:** Gatekeeper will block a direct double-click. **Right-click** (or Control-click) the app
-  and choose **Open**, then confirm.
+Windows release installers and updater artifacts are signed. Linux packages are distributed through
+GitHub Releases and should be verified against the published release information before installation.
 
 ## Stack
 
@@ -42,7 +38,7 @@ first time you run them:
 | ASR          | `transcribe-rs` — Parakeet (default) · Whisper · others       |
 | VAD          | Silero                                                        |
 | AI rewrite   | On-device LLM (Gemma GGUF via `llama-cpp-2`) by default · cloud providers opt-in (OpenAI-compatible HTTP, Gemini, Claude via local CLI) |
-| Persistence  | key-value settings store (settings + API keys) · SQLite history |
+| Persistence  | key-value settings store · OS keychain for Windows API keys · SQLite history |
 
 Model weights are downloaded on first use into the app data directory — never committed.
 
