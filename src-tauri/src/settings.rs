@@ -1531,7 +1531,7 @@ mod tests {
         // list-formatting directive that caused bug #2.
         let p = CLEAN_PROMPT_TEXT;
         assert!(
-            p.contains("never convert it into a list"),
+            p.contains("Do not turn prose into lists"),
             "clean prompt must forbid turning prose into a list"
         );
         assert!(

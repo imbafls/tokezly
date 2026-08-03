@@ -180,7 +180,11 @@ jobs:
           Write-Host "createUpdaterArtifacts = true (signed Windows release)"
 
       - name: Build with Tauri
-        uses: tauri-apps/tauri-action@v0
+        # Pinned to a commit SHA (not the movable @v0 tag) because this step
+        # receives the updater signing key + GITHUB_TOKEN. A compromised tag
+        # would otherwise ship attacker-controlled code with those secrets.
+        # v0 tag @ 84b9d35 (2026-03-14).
+        uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # When these are set (repo secrets), tauri-action signs the bundle and
