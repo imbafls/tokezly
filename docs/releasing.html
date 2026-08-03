@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Releasing Tokezly</title><link rel="stylesheet" href="assets/docs.css"></head><body><main>
+<nav><a href="index.html">Docs home</a><a href="architecture/current-system.html">Current system</a><a href="documentation-agent.html">Documentation workflow</a></nav><div class="eyebrow">Operations / desktop releases</div><h1>Releasing Tokezly</h1><p class="lead">This procedure governs desktop artifacts and signed Windows updater metadata. Android and website releases are separate pieces of evidence.</p>
+<h2>Current state</h2><ul><li>Latest desktop release: <code>v0.1.17</code>.</li><li>Windows: signed NSIS installer, WiX MSI, signatures, and <code>latest.json</code>.</li><li>Linux: Debian package.</li><li>macOS: no current release workflow.</li><li>AppImage/RPM: not shipped while hosted linuxdeploy remains unreliable.</li></ul><p>Updater endpoint: <code>https://github.com/imbafls/tokezly/releases/latest/download/latest.json</code>.</p>
+<h2>Version authorities</h2><p>Before release, synchronize <code>package.json</code>, <code>src-tauri/Cargo.toml</code>, <code>src-tauri/tauri.conf.json</code>, and refresh <code>src-tauri/Cargo.lock</code>. The Tauri configuration version controls the bundle/release version.</p>
+<h2>Required local verification</h2><pre>export LIBCLANG_PATH="&lt;path-to-python-clang-native&gt;"
+cd src-tauri &amp;&amp; cargo check
+cargo test --lib
+cargo clippy
+cd ..
+bun run build
+bun run lint
+bun run check:translations
+bun run check:docs
+bun run check:docs-change</pre>
+<h2>Release procedure</h2><ol><li>Update version authorities and relevant feature/release docs.</li><li>Run the local checks and record results.</li><li>Commit/push the bump, open a PR, merge to <code>main</code>, and verify the merged SHA.</li><li>Dispatch <code>.github/workflows/release.yml</code> from <code>main</code>.</li><li>Wait for Linux and Windows jobs to succeed.</li><li>Inspect the draft release for the Debian package, NSIS installer, MSI, both Windows signatures, and <code>latest.json</code>.</li><li>Publish the draft.</li><li>Fetch public <code>latest.json</code>; verify version, URLs, and signed Windows platform entries.</li><li>Record workflow ID, release URL, artifact names, and verification evidence in the board and relevant feature docs.</li></ol>
+<h2>Updater and rollback</h2><p>Windows clients validate signed artifacts against the updater public key in <code>src-tauri/tauri.conf.json</code>. Linux Debian updates are manual. Never treat a reachable download URL as proof of updater integrity.</p><p>If a release is defective, do not rewrite or delete tags. Pause the rollout where possible, ship a corrected higher version, document the incident in operations documentation, and record user impact and verification.</p>
+<h2>Cross-repository evidence</h2><table><thead><tr><th>Repository</th><th>Required proof</th></tr></thead><tbody><tr><td>Desktop</td><td>Workflow, artifacts, tag, release URL, public updater manifest.</td></tr><tr><td>Android</td><td>Release APK build, installation and IME verification on target device, tag/release URL.</td></tr><tr><td>Website</td><td>Production build plus verification of the deployed public URL.</td></tr></tbody></table>
+<footer>Do not claim a release/deployment from a local build alone. Never store signing secrets in source, documentation, or release notes.</footer></main></body></html>

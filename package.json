@@ -17,6 +17,8 @@
     "test:playwright": "playwright test",
     "test:playwright:ui": "playwright test --ui",
     "check:translations": "bun scripts/check-translations.ts",
+    "check:docs": "bun scripts/check-docs.ts",
+    "check:docs-change": "bun scripts/check-docs-change.ts",
     "postinstall": "bun scripts/check-nix-deps.ts"
   },
   "dependencies": {
